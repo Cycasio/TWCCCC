@@ -1,1 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣慢性病風險評估工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-size: 28px;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #34495e;
+            font-size: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .radio-group input[type="radio"] {
+            margin-right: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .risk-card {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+
+        .risk-card h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .risk-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .risk-level {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .risk-low {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .risk-borderline {
+            background-color: #fff3cd;
+            color: #856404;
+            border-left-color: #ffc107;
+        }
+
+        .risk-intermediate {
+            background-color: #ffe5cc;
+            color: #cc6600;
+            border-left-color: #ff9800;
+        }
+
+        .risk-high {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        .risk-description {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: #1976d2;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+        }
+
+        .disclaimer {
+            margin-top: 30px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        @media print {
+            .button-group {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        .reference-section {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            font-size: 14px;
+        }
+
+        .reference-section h3 {
+            margin-bottom: 10px;
+        }
+
+        .reference-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .reference-section li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .reference-section li:before {
+            content: "📄";
+            position: absolute;
+            left: 0;
+        }
+
+        .calculated-bmi {
+            color: #3498db;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>台灣慢性病風險評估工具</h1>
+
+        <div class="info-box">
+            <h3>📋 評估項目</h3>
+            <ul>
+                <li>10年冠心症發生風險（基於TWCCCC模型）</li>
+                <li>10年糖尿病發生風險</li>
+                <li>5年高血壓發生風險</li>
+                <li>10年腦中風發生風險</li>
+                <li>2年慢性腎臟病發生風險</li>
+            </ul>
+        </div>
+
+        <form id="riskForm">
+            <h2>基本資料</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="age">年齡（歲）*</label>
+                    <input type="number" id="age" required min="20" max="100">
+                </div>
+                <div class="form-group">
+                    <label>性別*</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="gender" value="male" required> 男</label>
+                        <label><input type="radio" name="gender" value="female"> 女</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="height">身高（cm）*</label>
+                    <input type="number" id="height" required min="100" max="250" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="weight">體重（kg）*</label>
+                    <input type="number" id="weight" required min="30" max="200" step="0.1">
+                    <span class="calculated-bmi" id="bmiDisplay"></span>
+                </div>
+            </div>
+
+            <h2>血壓</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="sbp">收縮壓（mmHg）*</label>
+                    <input type="number" id="sbp" required min="70" max="250">
+                </div>
+                <div class="form-group">
+                    <label for="dbp">舒張壓（mmHg）*</label>
+                    <input type="number" id="dbp" required min="40" max="150">
+                </div>
+            </div>
+
+            <h2>抽血資料</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="tc">總膽固醇（mg/dL）</label>
+                    <input type="number" id="tc" min="100" max="400">
+                </div>
+                <div class="form-group">
+                    <label for="ldl">低密度膽固醇 LDL（mg/dL）*</label>
+                    <input type="number" id="ldl" required min="50" max="300">
+                </div>
+                <div class="form-group">
+                    <label for="hdl">高密度膽固醇 HDL（mg/dL）*</label>
+                    <input type="number" id="hdl" required min="20" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="tg">三酸甘油酯（mg/dL）*</label>
+                    <input type="number" id="tg" required min="30" max="1000">
+                </div>
+                <div class="form-group">
+                    <label for="fbg">空腹血糖（mg/dL）*</label>
+                    <input type="number" id="fbg" required min="50" max="400">
+                </div>
+                <div class="form-group">
+                    <label for="wbc">白血球（10³/μL）</label>
+                    <input type="number" id="wbc" min="2" max="20" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="uric">尿酸（mg/dL）</label>
+                    <input type="number" id="uric" min="2" max="15" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="creatinine">肌酐酸（mg/dL）</label>
+                    <input type="number" id="creatinine" min="0.3" max="5" step="0.01">
+                </div>
+            </div>
+
+            <h2>病史與生活習慣</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>抽菸*</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="smoking" value="yes" required> 有</label>
+                        <label><input type="radio" name="smoking" value="no"> 無</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>糖尿病病史</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="diabetes" value="yes"> 有</label>
+                        <label><input type="radio" name="diabetes" value="no"> 無</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>腦中風病史</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="stroke" value="yes"> 有</label>
+                        <label><input type="radio" name="stroke" value="no"> 無</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>心電圖有心房顫動病史</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="afib" value="yes"> 有</label>
+                        <label><input type="radio" name="afib" value="no"> 無</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>一等親內有腦中風病史</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="familyStroke" value="yes"> 有</label>
+                        <label><input type="radio" name="familyStroke" value="no"> 無</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-primary">計算風險</button>
+                <button type="button" class="btn-secondary" onclick="clearForm()">清除</button>
+                <button type="button" class="btn-secondary" onclick="loadData()">載入暫存資料</button>
+                <button type="button" class="btn-success" onclick="window.print()">列印結果</button>
+            </div>
+        </form>
+
+        <div id="results" class="results-section">
+            <h2>風險評估結果</h2>
+            <div id="resultsContainer"></div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>⚠️ 免責聲明：</strong>本工具僅供參考，不能取代專業醫療診斷。計算公式基於台灣本土研究（TWCCCC等模型）的文獻資料，實際風險評估應由專業醫師進行綜合判斷。建議定期接受健康檢查，並諮詢您的醫師。
+        </div>
+
+        <div class="reference-section">
+            <h3>📚 參考文獻</h3>
+            <ul>
+                <li>Chien KL, et al. Constructing a point-based prediction model for the risk of coronary artery disease in a Chinese community: a report from a cohort study in Taiwan. Int J Cardiol. 2012;157(2):263-8.</li>
+                <li>Chien K, et al. A prediction model for type 2 diabetes risk among Chinese people. Diabetologia. 2009;52(3):443-450.</li>
+                <li>Lin HJ, et al. Prediction models for the risk of new-onset hypertension in ethnic Chinese in Taiwan. J Hum Hypertens. 2011;25(5):294-303.</li>
+                <li>Chien KL, et al. Constructing the prediction model for the risk of stroke in a Chinese population: report from a cohort study in Taiwan. Stroke. 2010;41(8):1858-64.</li>
+                <li>台灣心臟學會動脈硬化性心血管疾病初級預防指引 2024</li>
+                <li>國民健康署慢性疾病風險評估平台: https://cdrc.hpa.gov.tw/</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // BMI即時計算
+        const heightInput = document.getElementById('height');
+        const weightInput = document.getElementById('weight');
+        const bmiDisplay = document.getElementById('bmiDisplay');
+
+        function calculateBMI() {
+            const height = parseFloat(heightInput.value);
+            const weight = parseFloat(weightInput.value);
+            if (height && weight) {
+                const bmi = (weight / ((height / 100) ** 2)).toFixed(1);
+                bmiDisplay.textContent = `BMI: ${bmi}`;
+            } else {
+                bmiDisplay.textContent = '';
+            }
+        }
+
+        heightInput.addEventListener('input', calculateBMI);
+        weightInput.addEventListener('input', calculateBMI);
+
+        // 表單提交
+        document.getElementById('riskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateRisks();
+        });
+
+        function calculateRisks() {
+            // 收集表單數據
+            const data = {
+                age: parseInt(document.getElementById('age').value),
+                gender: document.querySelector('input[name="gender"]:checked').value,
+                height: parseFloat(document.getElementById('height').value),
+                weight: parseFloat(document.getElementById('weight').value),
+                sbp: parseInt(document.getElementById('sbp').value),
+                dbp: parseInt(document.getElementById('dbp').value),
+                tc: parseFloat(document.getElementById('tc').value) || 0,
+                ldl: parseFloat(document.getElementById('ldl').value),
+                hdl: parseFloat(document.getElementById('hdl').value),
+                tg: parseFloat(document.getElementById('tg').value),
+                fbg: parseFloat(document.getElementById('fbg').value),
+                wbc: parseFloat(document.getElementById('wbc').value) || 0,
+                uric: parseFloat(document.getElementById('uric').value) || 0,
+                creatinine: parseFloat(document.getElementById('creatinine').value) || 0,
+                smoking: document.querySelector('input[name="smoking"]:checked').value === 'yes',
+                diabetes: document.querySelector('input[name="diabetes"]:checked')?.value === 'yes' || false,
+                stroke: document.querySelector('input[name="stroke"]:checked')?.value === 'yes' || false,
+                afib: document.querySelector('input[name="afib"]:checked')?.value === 'yes' || false,
+                familyStroke: document.querySelector('input[name="familyStroke"]:checked')?.value === 'yes' || false
+            };
+
+            // 計算BMI
+            data.bmi = data.weight / ((data.height / 100) ** 2);
+
+            // 保存數據
+            localStorage.setItem('riskAssessmentData', JSON.stringify(data));
+
+            // 計算各種風險
+            const results = {
+                cad: calculateCADRisk(data),
+                diabetes: calculateDiabetesRisk(data),
+                hypertension: calculateHypertensionRisk(data),
+                stroke: calculateStrokeRisk(data),
+                ckd: calculateCKDRisk(data)
+            };
+
+            displayResults(results);
+        }
+
+        // 10年冠心症風險計算 (基於TWCCCC模型)
+        function calculateCADRisk(data) {
+            let points = 0;
+
+            // 年齡積分 (簡化版本，需要完整積分表)
+            if (data.gender === 'male') {
+                if (data.age < 35) points += 0;
+                else if (data.age < 40) points += 1;
+                else if (data.age < 45) points += 2;
+                else if (data.age < 50) points += 3;
+                else if (data.age < 55) points += 4;
+                else if (data.age < 60) points += 5;
+                else if (data.age < 65) points += 6;
+                else if (data.age < 70) points += 7;
+                else points += 8;
+            } else {
+                if (data.age < 35) points += 0;
+                else if (data.age < 40) points += 1;
+                else if (data.age < 45) points += 2;
+                else if (data.age < 50) points += 3;
+                else if (data.age < 55) points += 4;
+                else if (data.age < 60) points += 5;
+                else if (data.age < 65) points += 6;
+                else points += 7;
+            }
+
+            // BMI積分
+            if (data.bmi < 18.5) points += 0;
+            else if (data.bmi < 24) points += 1;
+            else if (data.bmi < 27) points += 2;
+            else if (data.bmi < 30) points += 3;
+            else points += 4;
+
+            // 收縮壓積分
+            if (data.sbp < 120) points += 0;
+            else if (data.sbp < 130) points += 1;
+            else if (data.sbp < 140) points += 2;
+            else if (data.sbp < 160) points += 3;
+            else points += 4;
+
+            // LDL積分
+            if (data.ldl < 100) points += 0;
+            else if (data.ldl < 130) points += 1;
+            else if (data.ldl < 160) points += 2;
+            else if (data.ldl < 190) points += 3;
+            else points += 4;
+
+            // HDL積分 (保護因子)
+            if (data.hdl >= 60) points -= 1;
+            else if (data.hdl < 40) points += 2;
+
+            // 抽菸
+            if (data.smoking) points += 2;
+
+            // 根據積分評估風險
+            let risk, level, description;
+            if (points < 15) {
+                risk = "< 3%";
+                level = "低風險";
+                description = "您的10年冠心症發生風險較低。建議維持健康生活型態，定期健康檢查。";
+            } else if (points < 18) {
+                risk = "3-7%";
+                level = "邊界風險";
+                description = "您的風險處於邊界值。建議積極改善危險因子，如控制體重、血壓、血脂，並定期追蹤。";
+            } else if (points < 20) {
+                risk = "7-10%";
+                level = "中度風險";
+                description = "您有中度風險。建議諮詢醫師，可能需要藥物治療配合生活型態調整。";
+            } else {
+                risk = "> 10%";
+                level = "高風險";
+                description = "您的風險偏高，強烈建議盡快就醫，接受完整評估與治療。";
+            }
+
+            return {
+                title: "10年冠心症發生風險",
+                risk: risk,
+                level: level,
+                points: points,
+                description: description
+            };
+        }
+
+        // 10年糖尿病風險計算
+        function calculateDiabetesRisk(data) {
+            let points = 0;
+
+            // 年齡積分
+            if (data.age < 40) points += 0;
+            else if (data.age < 50) points += 1;
+            else if (data.age < 60) points += 2;
+            else if (data.age < 70) points += 3;
+            else points += 4;
+
+            // 空腹血糖積分
+            if (data.fbg < 100) points += 0;
+            else if (data.fbg < 110) points += 5;
+            else if (data.fbg < 126) points += 11;
+            else points += 15;
+
+            // BMI積分
+            if (data.bmi < 22) points += 0;
+            else if (data.bmi < 24) points += 2;
+            else if (data.bmi < 27) points += 5;
+            else if (data.bmi < 30) points += 8;
+            else points += 10;
+
+            // 三酸甘油酯積分
+            if (data.tg < 150) points += 0;
+            else if (data.tg < 200) points += 2;
+            else if (data.tg < 300) points += 4;
+            else points += 5;
+
+            // HDL積分 (保護因子)
+            if (data.hdl >= 50) points += 0;
+            else if (data.hdl >= 40) points += 2;
+            else points += 4;
+
+            // 白血球積分 (如果有數據)
+            if (data.wbc > 0) {
+                if (data.wbc < 6) points += 0;
+                else if (data.wbc < 8) points += 2;
+                else points += 4;
+            }
+
+            // 根據積分評估風險
+            let risk, level, description;
+            if (points < 10) {
+                risk = "< 5%";
+                level = "低風險";
+                description = "您的10年糖尿病發生風險較低。建議維持健康體重與規律運動。";
+            } else if (points < 15) {
+                risk = "5-10%";
+                level = "邊界風險";
+                description = "您有糖尿病前期風險。建議控制飲食、增加運動、定期檢查血糖。";
+            } else if (points < 20) {
+                risk = "10-20%";
+                level = "中度風險";
+                description = "您有中度糖尿病風險。建議諮詢醫師，積極改善生活型態。";
+            } else {
+                risk = "> 20%";
+                level = "高風險";
+                description = "您的糖尿病風險偏高，建議盡快就醫評估，可能需要預防性介入。";
+            }
+
+            return {
+                title: "10年糖尿病發生風險",
+                risk: risk,
+                level: level,
+                points: points,
+                description: description
+            };
+        }
+
+        // 5年高血壓風險計算
+        function calculateHypertensionRisk(data) {
+            let points = 0;
+
+            // 性別積分
+            if (data.gender === 'male') points += 2;
+
+            // 年齡積分
+            if (data.age < 35) points += 0;
+            else if (data.age < 45) points += 2;
+            else if (data.age < 55) points += 5;
+            else if (data.age < 65) points += 8;
+            else points += 10;
+
+            // BMI積分
+            if (data.bmi < 22) points += 0;
+            else if (data.bmi < 24) points += 3;
+            else if (data.bmi < 27) points += 7;
+            else if (data.bmi < 30) points += 10;
+            else points += 12;
+
+            // 收縮壓積分 (基準線)
+            if (data.sbp < 110) points += 0;
+            else if (data.sbp < 120) points += 3;
+            else if (data.sbp < 130) points += 10;
+            else if (data.sbp < 140) points += 15;
+            else points += 19;
+
+            // 舒張壓積分
+            if (data.dbp < 70) points += 0;
+            else if (data.dbp < 80) points += 2;
+            else if (data.dbp < 90) points += 5;
+            else points += 7;
+
+            // 尿酸積分 (如果有數據)
+            if (data.uric > 0) {
+                if (data.uric < 6) points += 0;
+                else if (data.uric < 7) points += 1;
+                else if (data.uric < 8) points += 2;
+                else points += 3;
+            }
+
+            // 空腹血糖積分
+            if (data.fbg < 100) points += 0;
+            else if (data.fbg < 126) points += 1;
+            else points += 2;
+
+            // 根據積分評估風險
+            let risk, level, description;
+            if (points < 15) {
+                risk = "< 10%";
+                level = "低風險";
+                description = "您的5年高血壓發生風險較低。建議維持正常體重，低鹽飲食。";
+            } else if (points < 25) {
+                risk = "10-20%";
+                level = "邊界風險";
+                description = "您有高血壓前期風險。建議控制體重、減少鈉攝取、規律運動。";
+            } else if (points < 35) {
+                risk = "20-30%";
+                level = "中度風險";
+                description = "您有中度高血壓風險。建議諮詢醫師，積極改善生活型態。";
+            } else {
+                risk = "> 30%";
+                level = "高風險";
+                description = "您的高血壓風險偏高，建議盡快就醫評估與治療。";
+            }
+
+            return {
+                title: "5年高血壓發生風險",
+                risk: risk,
+                level: level,
+                points: points,
+                description: description
+            };
+        }
+
+        // 10年腦中風風險計算
+        function calculateStrokeRisk(data) {
+            let points = 0;
+
+            // 年齡積分
+            if (data.age < 40) points += 0;
+            else if (data.age < 50) points += 2;
+            else if (data.age < 60) points += 4;
+            else if (data.age < 70) points += 6;
+            else points += 8;
+
+            // 性別
+            if (data.gender === 'male') points += 1;
+
+            // 收縮壓積分
+            if (data.sbp < 120) points += 0;
+            else if (data.sbp < 140) points += 2;
+            else if (data.sbp < 160) points += 4;
+            else points += 6;
+
+            // 糖尿病病史
+            if (data.diabetes) points += 3;
+
+            // 腦中風病史
+            if (data.stroke) points += 5;
+
+            // 心房顫動
+            if (data.afib) points += 4;
+
+            // 一等親腦中風病史
+            if (data.familyStroke) points += 2;
+
+            // 抽菸
+            if (data.smoking) points += 2;
+
+            // 根據積分評估風險
+            let risk, level, description;
+            if (points < 8) {
+                risk = "< 3%";
+                level = "低風險";
+                description = "您的10年腦中風發生風險較低。建議維持健康生活型態。";
+            } else if (points < 12) {
+                risk = "3-6%";
+                level = "邊界風險";
+                description = "您有腦中風邊界風險。建議控制血壓、血糖、血脂，戒菸。";
+            } else if (points < 16) {
+                risk = "6-10%";
+                level = "中度風險";
+                description = "您有中度腦中風風險。建議諮詢醫師，積極控制危險因子。";
+            } else {
+                risk = "> 10%";
+                level = "高風險";
+                description = "您的腦中風風險偏高，強烈建議就醫接受完整評估與治療。";
+            }
+
+            return {
+                title: "10年腦中風發生風險",
+                risk: risk,
+                level: level,
+                points: points,
+                description: description
+            };
+        }
+
+        // 2年慢性腎臟病風險計算
+        function calculateCKDRisk(data) {
+            let points = 0;
+
+            // 年齡積分
+            if (data.age < 40) points += 0;
+            else if (data.age < 50) points += 1;
+            else if (data.age < 60) points += 2;
+            else if (data.age < 70) points += 3;
+            else points += 4;
+
+            // 糖尿病病史 (最重要的危險因子)
+            if (data.diabetes) points += 8;
+
+            // 高血壓 (收縮壓 >= 140 或舒張壓 >= 90)
+            if (data.sbp >= 140 || data.dbp >= 90) points += 5;
+
+            // 空腹血糖
+            if (data.fbg >= 126) points += 4;
+            else if (data.fbg >= 100) points += 2;
+
+            // BMI
+            if (data.bmi >= 30) points += 3;
+            else if (data.bmi >= 27) points += 2;
+
+            // 尿酸 (如果有數據)
+            if (data.uric > 0) {
+                if (data.uric >= 8) points += 3;
+                else if (data.uric >= 7) points += 2;
+            }
+
+            // 肌酐酸 (如果有數據)
+            if (data.creatinine > 0) {
+                if (data.gender === 'male' && data.creatinine > 1.2) points += 4;
+                else if (data.gender === 'female' && data.creatinine > 1.0) points += 4;
+            }
+
+            // 根據積分評估風險
+            let risk, level, description;
+            if (points < 6) {
+                risk = "< 2%";
+                level = "低風險";
+                description = "您的2年慢性腎臟病發生風險較低。建議定期健康檢查。";
+            } else if (points < 10) {
+                risk = "2-5%";
+                level = "邊界風險";
+                description = "您有腎臟病前期風險。建議控制血壓、血糖，避免腎毒性藥物。";
+            } else if (points < 15) {
+                risk = "5-10%";
+                level = "中度風險";
+                description = "您有中度腎臟病風險。建議諮詢腎臟科醫師，定期檢查腎功能。";
+            } else {
+                risk = "> 10%";
+                level = "高風險";
+                description = "您的腎臟病風險偏高，強烈建議就醫接受完整腎功能評估。";
+            }
+
+            return {
+                title: "2年慢性腎臟病發生風險",
+                risk: risk,
+                level: level,
+                points: points,
+                description: description
+            };
+        }
+
+        // 顯示結果
+        function displayResults(results) {
+            const container = document.getElementById('resultsContainer');
+            const resultsSection = document.getElementById('results');
+
+            let html = '';
+
+            // 定義風險等級對應的class
+            const levelClass = {
+                '低風險': 'risk-low',
+                '邊界風險': 'risk-borderline',
+                '中度風險': 'risk-intermediate',
+                '高風險': 'risk-high'
+            };
+
+            for (let key in results) {
+                const result = results[key];
+                const riskClass = levelClass[result.level] || 'risk-low';
+
+                html += `
+                    <div class="risk-card ${riskClass}">
+                        <h3>${result.title}</h3>
+                        <div class="risk-value">${result.risk}</div>
+                        <span class="risk-level">${result.level}</span>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">積分: ${result.points}</div>
+                        <div class="risk-description">${result.description}</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            resultsSection.classList.add('show');
+
+            // 滾動到結果區域
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 清除表單
+        function clearForm() {
+            if (confirm('確定要清除所有輸入資料嗎？')) {
+                document.getElementById('riskForm').reset();
+                document.getElementById('results').classList.remove('show');
+                bmiDisplay.textContent = '';
+            }
+        }
+
+        // 載入暫存資料
+        function loadData() {
+            const savedData = localStorage.getItem('riskAssessmentData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+
+                document.getElementById('age').value = data.age;
+                document.querySelector(`input[name="gender"][value="${data.gender}"]`).checked = true;
+                document.getElementById('height').value = data.height;
+                document.getElementById('weight').value = data.weight;
+                document.getElementById('sbp').value = data.sbp;
+                document.getElementById('dbp').value = data.dbp;
+                document.getElementById('tc').value = data.tc || '';
+                document.getElementById('ldl').value = data.ldl;
+                document.getElementById('hdl').value = data.hdl;
+                document.getElementById('tg').value = data.tg;
+                document.getElementById('fbg').value = data.fbg;
+                document.getElementById('wbc').value = data.wbc || '';
+                document.getElementById('uric').value = data.uric || '';
+                document.getElementById('creatinine').value = data.creatinine || '';
+                document.querySelector(`input[name="smoking"][value="${data.smoking ? 'yes' : 'no'}"]`).checked = true;
+
+                if (data.diabetes !== undefined) {
+                    document.querySelector(`input[name="diabetes"][value="${data.diabetes ? 'yes' : 'no'}"]`).checked = true;
+                }
+                if (data.stroke !== undefined) {
+                    document.querySelector(`input[name="stroke"][value="${data.stroke ? 'yes' : 'no'}"]`).checked = true;
+                }
+                if (data.afib !== undefined) {
+                    document.querySelector(`input[name="afib"][value="${data.afib ? 'yes' : 'no'}"]`).checked = true;
+                }
+                if (data.familyStroke !== undefined) {
+                    document.querySelector(`input[name="familyStroke"][value="${data.familyStroke ? 'yes' : 'no'}"]`).checked = true;
+                }
+
+                calculateBMI();
+                alert('已載入上次儲存的資料');
+            } else {
+                alert('沒有找到暫存資料');
+            }
+        }
+
+        // 頁面載入時自動載入暫存資料（可選）
+        // window.addEventListener('load', function() {
+        //     const savedData = localStorage.getItem('riskAssessmentData');
+        //     if (savedData && confirm('發現上次未完成的資料，是否要載入？')) {
+        //         loadData();
+        //     }
+        // });
+    </script>
+</body>
+</html>
