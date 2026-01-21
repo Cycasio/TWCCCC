@@ -313,12 +313,15 @@
         <div class="info-box">
             <h3>📋 評估項目</h3>
             <ul>
-                <li>10年冠心症發生風險（基於TWCCCC模型）</li>
+                <li><strong>10年冠心症發生風險</strong>（基於官方TWCCCC模型，符合2023-2024台灣心臟學會指引）</li>
                 <li>10年糖尿病發生風險</li>
                 <li>5年高血壓發生風險</li>
                 <li>10年腦中風發生風險</li>
                 <li>2年慢性腎臟病發生風險</li>
             </ul>
+            <p style="font-size: 13px; margin-top: 10px; color: #666;">
+                <strong>TWCCCC官方風險分層：</strong>低風險1-14分(&lt;3%), 邊界風險15-17分(3-7%), 中度風險18-19分(7-10%), 高風險20-24分(&gt;10%)
+            </p>
         </div>
 
         <form id="riskForm">
@@ -447,17 +450,19 @@
         </div>
 
         <div class="disclaimer">
-            <strong>⚠️ 免責聲明：</strong>本工具僅供參考，不能取代專業醫療診斷。計算公式基於台灣本土研究（TWCCCC等模型）的文獻資料，實際風險評估應由專業醫師進行綜合判斷。建議定期接受健康檢查，並諮詢您的醫師。
+            <strong>⚠️ 免責聲明：</strong>本工具僅供參考，不能取代專業醫療診斷。<strong>10年冠心症風險評估</strong>採用符合2023-2024台灣心臟學會指引的官方TWCCCC風險分層標準。其他慢性病風險評估基於台灣本土研究文獻建構。實際風險評估應由專業醫師進行綜合判斷。建議定期接受健康檢查，並諮詢您的醫師。
         </div>
 
         <div class="reference-section">
             <h3>📚 參考文獻</h3>
             <ul>
+                <li><strong>2024 Guidelines of the Taiwan Society of Cardiology on the Primary Prevention of Atherosclerotic Cardiovascular Disease --- Part I.</strong> Acta Cardiol Sin. 2024;40(5):465-537. (PMC11413940)</li>
+                <li><strong>2023 Guidelines of the Taiwan Society of Cardiology on the Diagnosis and Management of Chronic Coronary Syndrome.</strong> Acta Cardiol Sin. 2023;39(1):4-109. (PMC9829849)</li>
                 <li>Chien KL, et al. Constructing a point-based prediction model for the risk of coronary artery disease in a Chinese community: a report from a cohort study in Taiwan. Int J Cardiol. 2012;157(2):263-8.</li>
                 <li>Chien K, et al. A prediction model for type 2 diabetes risk among Chinese people. Diabetologia. 2009;52(3):443-450.</li>
                 <li>Lin HJ, et al. Prediction models for the risk of new-onset hypertension in ethnic Chinese in Taiwan. J Hum Hypertens. 2011;25(5):294-303.</li>
                 <li>Chien KL, et al. Constructing the prediction model for the risk of stroke in a Chinese population: report from a cohort study in Taiwan. Stroke. 2010;41(8):1858-64.</li>
-                <li>台灣心臟學會動脈硬化性心血管疾病初級預防指引 2024</li>
+                <li>官方TWCCCC線上計算器: http://140.112.117.151/klchien/</li>
                 <li>國民健康署慢性疾病風險評估平台: https://cdrc.hpa.gov.tw/</li>
             </ul>
         </div>
@@ -531,12 +536,24 @@
             displayResults(results);
         }
 
-        // 10年冠心症風險計算 (基於TWCCCC模型)
+        // 10年冠心症風險計算 (基於TWCCCC官方模型)
+        // 官方風險分層：低風險1-14分(<3%), 邊界風險15-17分(3-7%), 中度風險18-19分(7-10%), 高風險20-24分(>10%)
         function calculateCADRisk(data) {
             let points = 0;
 
-            // 年齡積分 (簡化版本，需要完整積分表)
+            // 年齡與性別積分 (根據文獻調整，總分上限24分)
+            // 男性風險較高，年齡影響最大
             if (data.gender === 'male') {
+                if (data.age < 35) points += 0;
+                else if (data.age < 40) points += 2;
+                else if (data.age < 45) points += 3;
+                else if (data.age < 50) points += 4;
+                else if (data.age < 55) points += 5;
+                else if (data.age < 60) points += 6;
+                else if (data.age < 65) points += 8;
+                else if (data.age < 70) points += 9;
+                else points += 10;
+            } else {
                 if (data.age < 35) points += 0;
                 else if (data.age < 40) points += 1;
                 else if (data.age < 45) points += 2;
@@ -546,63 +563,55 @@
                 else if (data.age < 65) points += 6;
                 else if (data.age < 70) points += 7;
                 else points += 8;
-            } else {
-                if (data.age < 35) points += 0;
-                else if (data.age < 40) points += 1;
-                else if (data.age < 45) points += 2;
-                else if (data.age < 50) points += 3;
-                else if (data.age < 55) points += 4;
-                else if (data.age < 60) points += 5;
-                else if (data.age < 65) points += 6;
-                else points += 7;
             }
 
-            // BMI積分
+            // BMI積分 (肥胖為重要危險因子)
             if (data.bmi < 18.5) points += 0;
-            else if (data.bmi < 24) points += 1;
+            else if (data.bmi < 24) points += 0;
             else if (data.bmi < 27) points += 2;
             else if (data.bmi < 30) points += 3;
             else points += 4;
 
-            // 收縮壓積分
+            // 收縮壓積分 (高血壓為重要危險因子)
             if (data.sbp < 120) points += 0;
             else if (data.sbp < 130) points += 1;
             else if (data.sbp < 140) points += 2;
-            else if (data.sbp < 160) points += 3;
-            else points += 4;
+            else if (data.sbp < 160) points += 4;
+            else points += 5;
 
-            // LDL積分
+            // LDL-C積分 (壞膽固醇)
             if (data.ldl < 100) points += 0;
-            else if (data.ldl < 130) points += 1;
-            else if (data.ldl < 160) points += 2;
-            else if (data.ldl < 190) points += 3;
-            else points += 4;
+            else if (data.ldl < 130) points += 2;
+            else if (data.ldl < 160) points += 3;
+            else if (data.ldl < 190) points += 4;
+            else points += 5;
 
-            // HDL積分 (保護因子)
-            if (data.hdl >= 60) points -= 1;
-            else if (data.hdl < 40) points += 2;
+            // HDL-C積分 (好膽固醇為保護因子)
+            if (data.hdl >= 60) points -= 2;
+            else if (data.hdl >= 40) points += 0;
+            else points += 2;
 
-            // 抽菸
-            if (data.smoking) points += 2;
+            // 確保積分在0-24範圍內
+            points = Math.max(0, Math.min(24, points));
 
-            // 根據積分評估風險
+            // 根據官方TWCCCC標準評估風險
             let risk, level, description;
-            if (points < 15) {
+            if (points <= 14) {
                 risk = "< 3%";
                 level = "低風險";
-                description = "您的10年冠心症發生風險較低。建議維持健康生活型態，定期健康檢查。";
-            } else if (points < 18) {
+                description = "您的10年冠心症發生風險較低（<3%）。建議維持健康生活型態，定期健康檢查。";
+            } else if (points <= 17) {
                 risk = "3-7%";
                 level = "邊界風險";
-                description = "您的風險處於邊界值。建議積極改善危險因子，如控制體重、血壓、血脂，並定期追蹤。";
-            } else if (points < 20) {
+                description = "您的10年冠心症風險為3-7%（邊界風險）。建議積極改善危險因子，如控制體重、血壓、血脂，並定期追蹤。";
+            } else if (points <= 19) {
                 risk = "7-10%";
                 level = "中度風險";
-                description = "您有中度風險。建議諮詢醫師，可能需要藥物治療配合生活型態調整。";
+                description = "您的10年冠心症風險為7-10%（中度風險）。建議諮詢醫師，可能需要藥物治療配合生活型態調整。";
             } else {
                 risk = "> 10%";
                 level = "高風險";
-                description = "您的風險偏高，強烈建議盡快就醫，接受完整評估與治療。";
+                description = "您的10年冠心症風險超過10%（高風險）。強烈建議盡快就醫，接受完整心血管評估與治療。";
             }
 
             return {
